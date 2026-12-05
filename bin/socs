@@ -1,0 +1,9 @@
+#!/bin/sh
+# Launcher: runs `python -m socs ...` with the project's own Python, from the project root, whatever folder you are in.
+# Usage: bin/socs where "Jane Smith"      (or put this folder on your PATH, or alias socs=/path/to/bin/socs)
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ ! -x "$ROOT/.venv/bin/python" ]; then
+  echo "No .venv found. Set up once: cd $ROOT && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt" >&2
+  exit 1
+fi
+cd "$ROOT" && exec "$ROOT/.venv/bin/python" -m socs "$@"

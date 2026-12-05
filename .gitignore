@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.dev.vars
+# your data stays on your computer: never commit these
+data/
