@@ -52,6 +52,16 @@ python3 -m venv .venv
 
 The only Python dependency (tests included) is [pdfplumber](https://github.com/jsvine/pdfplumber).
 
+**On Windows (PowerShell)** the launcher `bin/socs` is a shell script and does not run; call Python directly. Everywhere this README says `bin/socs COMMAND`, use:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\python -m socs COMMAND ...
+```
+
+For example `.\.venv\Scripts\python -m socs load data\source\YOUR-DOWNLOAD.zip`, then `.\.venv\Scripts\python -m socs serve`. Run the tests with `.\.venv\Scripts\python -m unittest discover -s tests -t . -v`. Without poppler on your PATH the roster PDF is skipped with a warning and everything else works.
+
 ## Use
 
 Run everything through the launcher, which uses the project's `.venv` and works from any folder:

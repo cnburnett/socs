@@ -70,6 +70,19 @@ def _roster_key(name):
     return (toks[0], toks[-1]) if len(toks) >= 2 else None
 
 
+class RosterUnavailable(Exception):
+    """The roster PDF cannot be read because poppler's `pdftotext` is not installed."""
+
+
+def pdftotext(path):
+    """The text of a PDF in layout mode, read with poppler's `pdftotext` (needed only for the optional roster PDF)."""
+    try:
+        return subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, check=True).stdout
+    except FileNotFoundError:
+        raise RosterUnavailable("poppler's `pdftotext` was not found on your PATH (install poppler: macOS `brew install poppler`, "
+                                "Windows: a poppler build from https://github.com/oschwartz10612/poppler-windows, then open a new terminal)") from None
+
+
 def load_roster(path=None):
     """Set of (first, last) lowercase tokens from the roster PDF, used to resolve wrapped names.
 
@@ -78,7 +91,7 @@ def load_roster(path=None):
     keys = set()
     if path is None or not Path(path).exists():
         return keys
-    text = subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True).stdout
+    text = pdftotext(path)
     for line in text.splitlines():
         if not line or line[0].isspace() or line.startswith("Name ") or "Org Chart Legend" in line:
             continue

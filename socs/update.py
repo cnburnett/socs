@@ -22,7 +22,7 @@ from pathlib import Path
 
 from socs import config, extract, manifest
 from socs.db import DEFAULT_DB, connect
-from socs.extract import load_roster, roster_keys_from_db
+from socs.extract import RosterUnavailable, load_roster, roster_keys_from_db
 from socs.infer import infer_edges
 from socs.load import (Loader, clean_name, match_roster, name_key, parent_conflicts, parse_chart, parse_roster,
                        report)
@@ -313,8 +313,14 @@ def _process(con, source, mode, apply, allow_older, verbose, parse, out, config_
             out("nothing new to load")
             return result
         # the roster PDF is read when this download has it; otherwise the roster already stored in the database is used
-        roster_keys = (load_roster(files[roster_name]) if roster_name in files
-                       else roster_keys_from_db(con))
+        roster_ok = True
+        try:
+            roster_keys = (load_roster(files[roster_name]) if roster_name in files
+                           else roster_keys_from_db(con))
+        except RosterUnavailable as e:        # the roster is optional: carry on without it, and say so
+            out(f"WARNING: the roster PDF was not read: {e}.\n  Charts are loaded without it (a few names that wrap across"
+                " lines may be read differently, and roster cross-checks are skipped). Install poppler and run `socs update` again to add it.")
+            roster_keys, roster_ok = roster_keys_from_db(con), False
         todo = [n for n in expected if n in new_files or n in changed_files]
         parsed = {}
         for n in todo:
@@ -354,7 +360,7 @@ def _process(con, source, mode, apply, allow_older, verbose, parse, out, config_
             for name in expected:
                 if name not in files and name not in latest:
                     loader.issue("expected_chart_missing", name)
-            if roster_pending:
+            if roster_pending and roster_ok:
                 as_of, recs = parse_roster(files[roster_name])
                 for r in recs:
                     con.execute("INSERT INTO roster_entries(batch_id, name, name_key, division, branch, supervisor,"

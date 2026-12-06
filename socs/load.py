@@ -10,7 +10,6 @@ import argparse
 import collections
 import datetime as dt
 import re
-import subprocess
 import sys
 import tempfile
 import unicodedata
@@ -19,7 +18,7 @@ from pathlib import Path
 from socs import config, manifest
 from socs.db import DEFAULT_DB, connect
 from socs import extract
-from socs.extract import load_roster
+from socs.extract import load_roster, pdftotext
 from socs.reporting import analyze_pdf
 
 MONTHS = {m: i for i, m in enumerate(
@@ -80,7 +79,7 @@ def parse_also_listed(text):
 
 def parse_roster(path):
     """Roster PDF -> (as_of_date, [dict(name, division, branch, supervisor)]). Uses poppler's pdftotext."""
-    text = subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, check=True).stdout
+    text = pdftotext(path)
     m = AS_OF_RE.search(text[:400])
     as_of = dt.date(int(m.group(3)), MONTHS[m.group(1).lower()], int(m.group(2) or 1)).isoformat() if m else None
     recs = []
