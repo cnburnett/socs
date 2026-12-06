@@ -64,13 +64,15 @@ The only Python add-on socs installs is [pdfplumber](https://github.com/jsvine/p
 4. **Set up socs** (creates a private Python environment in a folder called `.venv`, then installs pdfplumber into it):
    ```sh
    python3 -m venv .venv
+   ```
+   ```sh
    .venv/bin/pip install -r requirements.txt
    ```
 5. **Check that it works** (draws small test charts with invented people; no real data needed):
    ```sh
    .venv/bin/python -m unittest discover -s tests -t . -v
    ```
-   The last lines should say `OK`. Then go to **Use** below. On Mac / Linux, type `bin/socs` for every command in this README.
+   The last lines should say `OK`. Then go to **Use (Mac / Linux)** below. On Mac / Linux, type `bin/socs` for every command in this README.
 
 ### For Windows
 
@@ -84,14 +86,16 @@ The only Python add-on socs installs is [pdfplumber](https://github.com/jsvine/p
 4. **Set up socs** (one line at a time):
    ```powershell
    py -3 -m venv .venv
+   ```
+   ```powershell
    .\.venv\Scripts\pip install -r requirements.txt
    ```
 5. **Check that it works:**
    ```powershell
    .\.venv\Scripts\python -m unittest discover -s tests -t . -v
    ```
-   The last lines should say `OK`.
-6. **How to type commands from now on.** The launcher `bin/socs` is a Mac / Linux script and does not run on Windows. Everywhere this README says `bin/socs COMMAND`, type this instead:
+   The last lines should say `OK`. Then go to **Use (Windows)** below.
+6. **How to type commands from now on.** The launcher `bin/socs` is a Mac / Linux script and does not run on Windows. For Windows, everywhere this README says `bin/socs COMMAND`, type this instead:
    ```powershell
    .\.venv\Scripts\python -m socs COMMAND
    ```
@@ -105,9 +109,9 @@ The only Python add-on socs installs is [pdfplumber](https://github.com/jsvine/p
 ### Optional: poppler (for the roster PDF)
 The roster is an older PDF that some downloads include. Reading it needs [poppler](https://poppler.freedesktop.org/). If poppler is missing, socs prints a warning and loads everything else; a few names that wrap across lines may be read slightly differently. To add it later: on a Mac, `brew install poppler`; on Windows, download a [poppler build](https://github.com/oschwartz10612/poppler-windows/releases), unzip it, add its `Library\bin` folder to your PATH, and open a new terminal. Then run `load` or `update` again.
 
-## Use
+## Use (Mac / Linux)
 
-Run everything through the launcher, which uses the project's `.venv` and works from any folder (on Windows, see step 6 of the Windows install above):
+Run everything through the launcher, which uses the project's `.venv` and works from any folder:
 
 ```sh
 bin/socs COMMAND ...
@@ -121,31 +125,156 @@ bin/socs load data/source/YOUR-DOWNLOAD.zip
 
 The first time, this also creates `data/org.toml` from what the charts show (see below), then builds `data/socs.db`. Loading is safe to repeat: a chart already loaded is skipped, and a changed chart is never overwritten silently. Use `--rebuild` to start over.
 
-**2. Ask questions.**
+**2. Ask questions.** One command at a time:
+
+Where does she work? (partial and misspelled names are fine)
 
 ```sh
-bin/socs where "Jane Smith"       # where does she work? (partial and misspelled names are fine)
-bin/socs where "Smith J" --all    # list every close match in full
-bin/socs unit "alpha branch"      # everyone on a team, indented by reporting line
-bin/socs role "business analyst"  # everyone with a job title or classification (e.g. "ISL 27R"); --all for partial matches
-bin/socs history "Jane Smith"     # what changed for her, and where she was before
-bin/socs serve                    # web page with a search bar: http://127.0.0.1:8765/
+bin/socs where "Jane Smith"
+```
+
+List every close match in full.
+
+```sh
+bin/socs where "Smith J" --all
+```
+
+Everyone on a team, indented by reporting line.
+
+```sh
+bin/socs unit "alpha branch"
+```
+
+Everyone with a job title or classification (e.g. "ISL 27R"); --all for partial matches.
+
+```sh
+bin/socs role "business analyst"
+```
+
+What changed for her, and where she was before.
+
+```sh
+bin/socs history "Jane Smith"
+```
+
+Web page with a search bar: http://127.0.0.1:8765/
+
+```sh
+bin/socs serve
 ```
 
 **3. Bring in newer charts later.**
 
+Dry run: shows what changed, writes nothing.
+
 ```sh
-bin/socs update data/source/NEWER-DOWNLOAD.zip           # dry run: shows what changed, writes nothing
-bin/socs update data/source/NEWER-DOWNLOAD.zip --apply   # save it; older versions are kept as history
+bin/socs update data/source/NEWER-DOWNLOAD.zip
+```
+
+Save it; older versions are kept as history.
+
+```sh
+bin/socs update data/source/NEWER-DOWNLOAD.zip --apply
 ```
 
 Read the dry-run report before applying it. A chart dated earlier than the version you already have is refused unless you pass `--allow-older`.
 
 **Other commands**
 
+Readable CSV copies of the database in data/export/ (for diffs and backup).
+
 ```sh
-bin/socs export    # readable CSV copies of the database in data/export/ (for diffs and backup)
-bin/socs check SOURCE   # compare a download against the charts listed in data/org.toml
+bin/socs export
+```
+
+Compare a download against the charts listed in data/org.toml.
+
+```sh
+bin/socs check SOURCE
+```
+
+## Use (Windows)
+
+Run everything with the command below, from the socs folder in PowerShell. Where another part of this README says `bin/socs COMMAND`, this is what you type instead.
+
+```powershell
+.\.venv\Scripts\python -m socs COMMAND ...
+```
+
+**1. Load your charts.** Put the downloaded zip (or a folder of PDFs) in `data/source/`, then:
+
+```powershell
+.\.venv\Scripts\python -m socs load data\source\YOUR-DOWNLOAD.zip
+```
+
+The first time, this also creates `data/org.toml` from what the charts show (see below), then builds `data/socs.db`. Loading is safe to repeat: a chart already loaded is skipped, and a changed chart is never overwritten silently. Use `--rebuild` to start over.
+
+**2. Ask questions.** One command at a time:
+
+Where does she work? (partial and misspelled names are fine)
+
+```powershell
+.\.venv\Scripts\python -m socs where "Jane Smith"
+```
+
+List every close match in full.
+
+```powershell
+.\.venv\Scripts\python -m socs where "Smith J" --all
+```
+
+Everyone on a team, indented by reporting line.
+
+```powershell
+.\.venv\Scripts\python -m socs unit "alpha branch"
+```
+
+Everyone with a job title or classification (e.g. "ISL 27R"); --all for partial matches.
+
+```powershell
+.\.venv\Scripts\python -m socs role "business analyst"
+```
+
+What changed for her, and where she was before.
+
+```powershell
+.\.venv\Scripts\python -m socs history "Jane Smith"
+```
+
+Web page with a search bar: http://127.0.0.1:8765/
+
+```powershell
+.\.venv\Scripts\python -m socs serve
+```
+
+**3. Bring in newer charts later.**
+
+Dry run: shows what changed, writes nothing.
+
+```powershell
+.\.venv\Scripts\python -m socs update data\source\NEWER-DOWNLOAD.zip
+```
+
+Save it; older versions are kept as history.
+
+```powershell
+.\.venv\Scripts\python -m socs update data\source\NEWER-DOWNLOAD.zip --apply
+```
+
+Read the dry-run report before applying it. A chart dated earlier than the version you already have is refused unless you pass `--allow-older`.
+
+**Other commands**
+
+Readable CSV copies of the database in data\export\ (for diffs and backup).
+
+```powershell
+.\.venv\Scripts\python -m socs export
+```
+
+Compare a download against the charts listed in data\org.toml.
+
+```powershell
+.\.venv\Scripts\python -m socs check SOURCE
 ```
 
 ## The config file
