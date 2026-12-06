@@ -43,28 +43,71 @@ Unit tests, which draw small synthetic charts with invented people (`synth.py`) 
 
 ## Install
 
-Needs Python 3.11 or newer (the config file is read with the standard `tomllib`) and [poppler](https://poppler.freedesktop.org/) (`pdftotext`) for the optional roster PDF.
+You only do this once. It takes about five minutes. You will type a few commands into a **terminal**, a window where you type instructions instead of clicking.
 
-```sh
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
+**What you need**
+- **Python 3.11 or newer.** The steps below show how to check.
+- **The socs files.** Either download them (green **Code** button at the top of this page, then **Download ZIP**, then unzip it) or, if you use Git, `git clone https://github.com/cnburnett/socs.git`.
+- **Optional: poppler**, which lets socs read the older "roster" PDF. Without it everything else works; you only get a warning when you load charts (see the end of this section).
 
-The only Python dependency (tests included) is [pdfplumber](https://github.com/jsvine/pdfplumber).
+The only Python add-on socs installs is [pdfplumber](https://github.com/jsvine/pdfplumber), and the steps below do that for you.
 
-**On Windows (PowerShell)** the launcher `bin/socs` is a shell script and does not run; call Python directly. Everywhere this README says `bin/socs COMMAND`, use:
+### For Mac / Linux
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\pip install -r requirements.txt
-.\.venv\Scripts\python -m socs COMMAND ...
-```
+1. **Open a terminal.** On a Mac: press Cmd+Space, type `Terminal`, press Enter.
+2. **Check that Python is installed:**
+   ```sh
+   python3 --version
+   ```
+   You should see something like `Python 3.13.2`. If the number is 3.11 or higher, go on. If you see "command not found" or a lower number, install Python from <https://www.python.org/downloads/> (on a Mac, `brew install python` also works), then open a new terminal and check again.
+3. **Go to the socs folder.** Type `cd ` (with a space), then drag the socs folder onto the terminal window and press Enter. Or type the path yourself, for example `cd ~/Code/socs`.
+4. **Set up socs** (creates a private Python environment in a folder called `.venv`, then installs pdfplumber into it):
+   ```sh
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+5. **Check that it works** (draws small test charts with invented people; no real data needed):
+   ```sh
+   .venv/bin/python -m unittest discover -s tests -t . -v
+   ```
+   The last lines should say `OK`. Then go to **Use** below. On Mac / Linux, type `bin/socs` for every command in this README.
 
-For example `.\.venv\Scripts\python -m socs load data\source\YOUR-DOWNLOAD.zip`, then `.\.venv\Scripts\python -m socs serve`. Run the tests with `.\.venv\Scripts\python -m unittest discover -s tests -t . -v`. Without poppler on your PATH the roster PDF is skipped with a warning and everything else works.
+### For Windows
+
+1. **Open PowerShell.** Press the Windows key, type `PowerShell`, press Enter.
+2. **Check that Python is installed:**
+   ```powershell
+   py --version
+   ```
+   You should see something like `Python 3.13.2`. If the number is 3.11 or higher, go on. If you see "not recognized" or a lower number, install Python from <https://www.python.org/downloads/>, then close PowerShell, open it again, and check again.
+3. **Go to the socs folder.** Type `cd ` (with a space), then the folder's path, for example `cd ~/Code/socs` or `cd C:\Users\YourName\Downloads\socs-main`. Tip: in File Explorer, open the socs folder, click the address bar, copy the path, and paste it after `cd `.
+4. **Set up socs** (one line at a time):
+   ```powershell
+   py -3 -m venv .venv
+   .\.venv\Scripts\pip install -r requirements.txt
+   ```
+5. **Check that it works:**
+   ```powershell
+   .\.venv\Scripts\python -m unittest discover -s tests -t . -v
+   ```
+   The last lines should say `OK`.
+6. **How to type commands from now on.** The launcher `bin/socs` is a Mac / Linux script and does not run on Windows. Everywhere this README says `bin/socs COMMAND`, type this instead:
+   ```powershell
+   .\.venv\Scripts\python -m socs COMMAND
+   ```
+   For example, `bin/socs load data/source/YOUR-DOWNLOAD.zip` becomes `.\.venv\Scripts\python -m socs load data\source\YOUR-DOWNLOAD.zip`.
+
+### If something goes wrong
+- **You see `>>>` at the start of the line, or a `SyntaxError`.** You are inside Python, not the terminal. Type `exit()` and press Enter, then run the command again.
+- **`py` or `python3` is "not recognized" / "command not found".** Python is not installed, or the terminal was open before you installed it. Close the terminal, open a new one, and try again.
+- **PowerShell says running scripts is disabled.** The commands above do not use scripts, so do not "activate" the environment; type them exactly as shown.
+
+### Optional: poppler (for the roster PDF)
+The roster is an older PDF that some downloads include. Reading it needs [poppler](https://poppler.freedesktop.org/). If poppler is missing, socs prints a warning and loads everything else; a few names that wrap across lines may be read slightly differently. To add it later: on a Mac, `brew install poppler`; on Windows, download a [poppler build](https://github.com/oschwartz10612/poppler-windows/releases), unzip it, add its `Library\bin` folder to your PATH, and open a new terminal. Then run `load` or `update` again.
 
 ## Use
 
-Run everything through the launcher, which uses the project's `.venv` and works from any folder:
+Run everything through the launcher, which uses the project's `.venv` and works from any folder (on Windows, see step 6 of the Windows install above):
 
 ```sh
 bin/socs COMMAND ...
