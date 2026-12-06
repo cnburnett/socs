@@ -334,6 +334,14 @@ def report(con, totals, loader, out=print):
     out("  foreign key check:", "OK" if not fk else f"{len(fk)} problems")
     orphan = q("SELECT count(*) FROM edges e LEFT JOIN positions p ON p.position_key=e.child_position_key WHERE p.position_key IS NULL")
     out("  edges with unknown position:", orphan)
+    if fk or orphan:
+        out("\nThe checks above found problems, so look at them before using the data.")
+        return
+    cmd = r".\.venv\Scripts\python -m socs" if sys.platform == "win32" else "bin/socs"
+    out("\nDONE. The database is ready. Next:")
+    out(f'  Query it:        {cmd} where "Jane Smith"   (use a name from your charts)')
+    out(f"  Start web page:  {cmd} serve")
+    out("                   then open http://127.0.0.1:8765/ in your browser (leave this terminal open; Ctrl+C stops it)")
 
 
 def main(argv=None):
