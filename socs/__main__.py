@@ -30,6 +30,9 @@ def main():
         print(USAGE)
         return 2
     import importlib
+    if sys.argv[1] != "serve":  # the web page shows the disclaimer itself
+        from . import DISCLAIMER
+        print(DISCLAIMER, file=sys.stderr)
     return importlib.import_module(COMMANDS[sys.argv[1]]).main(sys.argv[2:])
 
 

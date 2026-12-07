@@ -10,7 +10,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import history, role, unit, where
+from . import DISCLAIMER, history, role, unit, where
 from .db import DEFAULT_DB, connect
 
 PAGE = r"""<!doctype html>
@@ -50,6 +50,7 @@ pre { white-space:pre-wrap; background:var(--card); border:1px solid var(--line)
 </style></head><body><main>
 <h1>Simple Org Chart Search (SOCS)</h1>
 <p class="sub">Search the loaded charts by name, team, job title or classification. Runs on this computer only.</p>
+<p class="sub disclaimer">__DISCLAIMER__</p>
 <input id="q" type="search" placeholder="Name, team, job title or classification, e.g. Jane Smith, part of a team name, business analyst, ISL 27R" autofocus autocomplete="off">
 <div class="hint">First then last name (initials are fine). For last name first, use a comma. One word searches either name. A team name (or part of one) lists everyone on that team's chart. A job title or classification (e.g. <i>business analyst</i>, <i>ISL 27R</i>) lists everyone who holds it.</div>
 <div id="list" class="list"></div>
@@ -138,6 +139,7 @@ document.querySelectorAll('button.toggle').forEach(b => b.onclick = () => {
 q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 200); });
 </script></main></body></html>
 """
+PAGE = PAGE.replace("__DISCLAIMER__", DISCLAIMER)
 
 
 def make_handler(db_path):

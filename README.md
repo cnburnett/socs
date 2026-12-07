@@ -3,6 +3,8 @@
 ---
 Search and report on an organization's org charts when they are published as PDFs. SOCS reads a folder or zip of chart PDFs, works out who sits where and who reports to whom, and stores it all in a SQLite file on your computer.
 
+> **Disclaimer:** By using SOCS you acknowledge the limitations of an org chart search system that treats PDF charts as the truth. Charts may be inconsistent, incomplete and may have different updated dates.
+
 ## Features
 
 - **Where does this person work?** Division, branch and team, supervisor, the chain up to the top, direct reports, the chart and date it came from, and where they were before.
